@@ -1,0 +1,31 @@
+# Inthemarket CSS selector configuration
+# Only this file needs to be updated when the site changes
+
+product_list:
+  table: "table.list_table"
+  row: "table.list_table tbody tr"
+  no_data_class: "no_data"
+  columns:
+    product_code: 1
+    product_name: 2
+    sell_price: 3
+    stock: 4
+    status: 5
+
+review_list:
+  table: "table.list_table"
+  row: "table.list_table tbody tr"
+  star_rating: ".star_rating"
+  data_id_attr: "data-id"
+  columns:
+    item_id: 0
+    product_name: 1
+    author_name: 2
+    rating: 3
+    content: 4
+    written_at: 5
+    is_replied: 6
+
+order_tokens:
+  pvsc_input: "input[name='_PVSC']"
+  search_que_input: "input[name='_search_que']"
