@@ -235,6 +235,22 @@ export const csMemos = pgTable('cs_memos', {
 export type CsMemo = typeof csMemos.$inferSelect
 export type NewCsMemo = typeof csMemos.$inferInsert
 
+// ─── Notification Settings (알림 설정) ────────────────────────
+// @MX:NOTE: 사용자별 알림 설정 (SPEC-010)
+// @MX:SPEC: SPEC-010
+export const notificationSettings = pgTable('notification_settings', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull().unique().references(() => users.id, { onDelete: 'cascade' }),
+  emailOnPurchaseOrderSent: boolean('email_on_purchase_order_sent').notNull().default(true),
+  dailyReminderEnabled: boolean('daily_reminder_enabled').notNull().default(false),
+  dailyReminderTime: varchar('daily_reminder_time', { length: 5 }).default('18:00'),
+  kakaoChannelId: varchar('kakao_channel_id', { length: 100 }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export type NotificationSetting = typeof notificationSettings.$inferSelect
+
 // ─── Channel Reviews (채널 리뷰/CS 자동 수집) ────────────────────
 // @MX:NOTE: 인더마켓 등 채널에서 자동 수집한 리뷰/CS 데이터 (내부 메모와 구분)
 export const channelReviews = pgTable('channel_reviews', {

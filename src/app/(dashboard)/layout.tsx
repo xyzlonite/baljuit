@@ -64,6 +64,12 @@ export default async function DashboardLayout({
             >
               CS
             </a>
+            <a
+              href="/settings/notifications"
+              className="text-slate-600 hover:text-slate-900"
+            >
+              설정
+            </a>
           </div>
           <div className="ml-auto flex items-center gap-4">
             <span className="text-sm text-slate-600">

@@ -3,6 +3,11 @@
     {
       "path": "/api/cron/inthemarket-sync",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/daily-reminder",
+      "schedule": "0 * * * *",
+      "_note": "Hobby plan에서는 크론 1개만 허용됩니다. Pro 플랜 업그레이드 시 활성화 가능."
     }
   ]
 }
