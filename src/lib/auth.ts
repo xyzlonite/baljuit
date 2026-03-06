@@ -1,12 +1,13 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
-import { DrizzleAdapter } from '@auth/drizzle-adapter'
 import { db } from '@/lib/db'
 import { users } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  adapter: DrizzleAdapter(db),
+  // Credentials + JWT 전략에서는 어댑터 불필요 (JWT가 쿠키에 세션 저장)
+  // DrizzleAdapter는 OAuth 또는 DB 세션 방식에서만 필요
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {
