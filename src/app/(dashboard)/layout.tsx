@@ -1,8 +1,19 @@
-export default function DashboardLayout({
+import { redirect } from 'next/navigation'
+import { auth, signOut } from '@/lib/auth'
+import { Button } from '@/components/ui/button'
+
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const session = await auth()
+
+  // 인증되지 않은 사용자는 로그인 페이지로 리다이렉트
+  if (!session) {
+    redirect('/login')
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <nav className="border-b border-slate-200 bg-white">
@@ -11,7 +22,27 @@ export default function DashboardLayout({
             발주잇
           </a>
           <div className="ml-8 flex gap-4 text-sm">
-            <a href="/integrations" className="text-slate-600 hover:text-slate-900">채널 연동</a>
+            <a
+              href="/integrations"
+              className="text-slate-600 hover:text-slate-900"
+            >
+              채널 연동
+            </a>
+          </div>
+          <div className="ml-auto flex items-center gap-4">
+            <span className="text-sm text-slate-600">
+              {session.user?.email}
+            </span>
+            <form
+              action={async () => {
+                'use server'
+                await signOut({ redirectTo: '/login' })
+              }}
+            >
+              <Button variant="outline" size="sm" type="submit">
+                로그아웃
+              </Button>
+            </form>
           </div>
         </div>
       </nav>
