@@ -51,7 +51,7 @@ const mockGetPendingOrdersInRange = vi.mocked(purchaseOrderQueries.getPendingOrd
 const mockUpdateOrdersStatus = vi.mocked(purchaseOrderQueries.updateOrdersStatus)
 const mockCountSentEmailsInMonth = vi.mocked(purchaseOrderQueries.countSentEmailsInMonth)
 const mockGetUserById = vi.mocked(purchaseOrderQueries.getUserById)
-const mockSendPurchaseOrderEmail = vi.mocked(emailModule.sendPurchaseOrderEmail)
+const _mockSendPurchaseOrderEmail = vi.mocked(emailModule.sendPurchaseOrderEmail)
 
 // 테스트 픽스처
 const mockUserId = 'user-1'

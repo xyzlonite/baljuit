@@ -9,7 +9,6 @@ import {
   type Order,
   type OrderFilters,
 } from '@/lib/db/queries/orders'
-import type { CreateOrderInput } from '@/lib/validators/order.schema'
 
 // 무료 플랜의 월별 주문 최대 생성 수
 const FREE_PLAN_MONTHLY_ORDER_LIMIT = 100

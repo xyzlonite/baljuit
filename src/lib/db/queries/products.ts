@@ -1,4 +1,4 @@
-import { eq, and, count, ilike, or, sql } from 'drizzle-orm'
+import { eq, and, count, ilike, or } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { products, channelProductMappings } from '@/lib/db/schema'
 import type { NewProduct } from '@/lib/db/schema'

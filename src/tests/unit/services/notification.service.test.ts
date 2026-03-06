@@ -46,7 +46,6 @@ vi.mock('@/lib/db/queries/notifications', () => ({
 import {
   getNotificationSettingsByUserId,
   createDefaultNotificationSettings,
-  updateNotificationSettings,
   getUsersWithDailyReminderEnabled,
 } from '@/lib/db/queries/notifications'
 import { NotificationService } from '@/lib/services/notification.service'

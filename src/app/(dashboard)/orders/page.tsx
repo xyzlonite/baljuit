@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { orderService } from '@/lib/services/order.service'
 import { Button } from '@/components/ui/button'
@@ -46,12 +47,12 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           <p className="mt-1 text-sm text-slate-500">총 {total}건의 주문</p>
         </div>
         <div className="flex gap-2">
-          <a href="/orders/import">
+          <Link href="/orders/import">
             <Button variant="outline">엑셀 임포트</Button>
-          </a>
-          <a href="/orders/new">
+          </Link>
+          <Link href="/orders/new">
             <Button>+ 주문 등록</Button>
-          </a>
+          </Link>
         </div>
       </div>
 

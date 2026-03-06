@@ -50,7 +50,7 @@ export class SettlementService {
   }
 
   // 엑셀 파일 생성: Sheet1(월별 요약), Sheet2(상품별 마진), Sheet3(공급업체별 매입)
-  async exportToExcel(userId: string, startDate: Date, endDate: Date): Promise<Buffer> {
+  async exportToExcel(userId: string, startDate: Date, _endDate: Date): Promise<Buffer> {
     const year = startDate.getFullYear()
     const month = startDate.getMonth() + 1
     const data = await this.getMonthly(userId, year, month)

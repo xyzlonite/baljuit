@@ -77,6 +77,7 @@ export function ProductTable({ products, total, page, limit }: ProductTableProps
     if (!deleteTarget) return
 
     setIsDeleting(true)
+    setDeletingId(deleteTarget.id)
     try {
       const response = await fetch(`/api/products/${deleteTarget.id}`, { method: 'DELETE' })
       if (!response.ok) {
@@ -90,6 +91,7 @@ export function ProductTable({ products, total, page, limit }: ProductTableProps
       alert('삭제 중 오류가 발생했습니다')
     } finally {
       setIsDeleting(false)
+      setDeletingId(null)
     }
   }
 

@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
+import Link from 'next/link'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { auth } from '@/lib/auth'
@@ -79,11 +80,11 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
           <h1 className="text-2xl font-bold text-slate-900">주문 상세</h1>
           <p className="mt-1 font-mono text-xs text-slate-400">{order.id}</p>
         </div>
-        <a href="/orders">
+        <Link href="/orders">
           <Button variant="outline" size="sm">
             목록으로
           </Button>
-        </a>
+        </Link>
       </div>
 
       {/* 기본 정보 */}

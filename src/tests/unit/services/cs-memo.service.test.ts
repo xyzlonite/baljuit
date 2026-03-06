@@ -115,7 +115,7 @@ describe('CsMemoService', () => {
       // Arrange
       const userId = 'user-1'
       const taggedMemo = { ...mockMemo, tags: ['환불'] }
-      const otherMemo = { ...mockMemo, id: 'memo-uuid-2', tags: ['배송'] }
+      const _otherMemo = { ...mockMemo, id: 'memo-uuid-2', tags: ['배송'] }
 
       // 태그 '환불'로 필터링된 결과만 반환
       mockGetCsMemosByUserId.mockResolvedValue([taggedMemo])

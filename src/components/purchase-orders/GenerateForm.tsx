@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -128,7 +129,7 @@ export function GenerateForm({ onGenerated }: GenerateFormProps) {
           )}
         </Button>
         <Button type="button" variant="outline" asChild>
-          <a href="/purchase-orders">취소</a>
+          <Link href="/purchase-orders">취소</Link>
         </Button>
       </div>
     </form>

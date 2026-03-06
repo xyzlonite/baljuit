@@ -167,8 +167,8 @@ export class InthemarketSyncService {
     session: InthemarketSession,
   ): Promise<{ synced: number; skipped: number; errors: number }> {
     const logId = await this.startSyncLog('products')
+    const skipped = 0
     let synced = 0,
-      skipped = 0,
       errors = 0
 
     try {

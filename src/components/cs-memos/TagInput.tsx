@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, KeyboardEvent } from 'react'
-import { Badge } from '@/components/ui/badge'
 import { X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
