@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
-import { auth, signOut } from '@/lib/auth'
+import { auth } from '@/lib/auth'
 import { Button } from '@/components/ui/button'
+import { handleSignOut } from '@/app/actions/auth'
 
 export default async function DashboardLayout({
   children,
@@ -75,12 +76,7 @@ export default async function DashboardLayout({
             <span className="text-sm text-slate-600">
               {session.user?.email}
             </span>
-            <form
-              action={async () => {
-                'use server'
-                await signOut({ redirectTo: '/login' })
-              }}
-            >
+            <form action={handleSignOut}>
               <Button variant="outline" size="sm" type="submit">
                 로그아웃
               </Button>
