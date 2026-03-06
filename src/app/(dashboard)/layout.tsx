@@ -29,6 +29,12 @@ export default async function DashboardLayout({
               공급업체
             </a>
             <a
+              href="/products"
+              className="text-slate-600 hover:text-slate-900"
+            >
+              상품
+            </a>
+            <a
               href="/integrations"
               className="text-slate-600 hover:text-slate-900"
             >

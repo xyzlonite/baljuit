@@ -271,6 +271,11 @@ export const syncLogs = pgTable('sync_logs', {
   completedAt: timestamp('completed_at'),
 })
 
+export type Product = typeof products.$inferSelect
+export type NewProduct = typeof products.$inferInsert
+export type ChannelProductMapping = typeof channelProductMappings.$inferSelect
+export type NewChannelProductMapping = typeof channelProductMappings.$inferInsert
+
 // ─── Relations ────────────────────────────────────────────────
 export const usersRelations = relations(users, ({ many }) => ({
   suppliers: many(suppliers),
