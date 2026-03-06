@@ -3,7 +3,7 @@ import {
   orders,
   orderItems,
   channelProductMappings,
-  csMemos,
+  channelReviews,
   channelIntegrations,
   syncLogs,
 } from '@/lib/db/schema'
@@ -242,11 +242,11 @@ export class InthemarketSyncService {
           const mapped = mapReview(raw)
 
           // Check for duplicates
-          const existing = await db.query.csMemos.findFirst({
+          const existing = await db.query.channelReviews.findFirst({
             where: and(
-              eq(csMemos.userId, this.userId),
-              eq(csMemos.channel, 'inthemarket'),
-              eq(csMemos.channelItemId, mapped.channelItemId),
+              eq(channelReviews.userId, this.userId),
+              eq(channelReviews.channel, 'inthemarket'),
+              eq(channelReviews.channelItemId, mapped.channelItemId),
             ),
           })
 
@@ -254,15 +254,15 @@ export class InthemarketSyncService {
             // Update reply status if changed
             if (mapped.isReplied !== existing.isReplied) {
               await db
-                .update(csMemos)
+                .update(channelReviews)
                 .set({ isReplied: mapped.isReplied, updatedAt: new Date() })
-                .where(eq(csMemos.id, existing.id))
+                .where(eq(channelReviews.id, existing.id))
             }
             skipped++
             continue
           }
 
-          await db.insert(csMemos).values({
+          await db.insert(channelReviews).values({
             userId: this.userId,
             channel: mapped.channel,
             channelItemId: mapped.channelItemId,

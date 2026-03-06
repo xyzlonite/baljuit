@@ -220,7 +220,24 @@ export type PurchaseOrder = typeof purchaseOrders.$inferSelect
 export type PurchaseOrderItem = typeof purchaseOrderItems.$inferSelect
 
 // ─── CS Memos ─────────────────────────────────────────────────
+// @MX:NOTE: 사용자가 주문에 추가하는 내부 CS 메모 (SPEC-009)
+// @MX:SPEC: SPEC-009
 export const csMemos = pgTable('cs_memos', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  orderId: uuid('order_id').references(() => orders.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  content: text('content').notNull(),
+  tags: text('tags').array().default([]),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+export type CsMemo = typeof csMemos.$inferSelect
+export type NewCsMemo = typeof csMemos.$inferInsert
+
+// ─── Channel Reviews (채널 리뷰/CS 자동 수집) ────────────────────
+// @MX:NOTE: 인더마켓 등 채널에서 자동 수집한 리뷰/CS 데이터 (내부 메모와 구분)
+export const channelReviews = pgTable('channel_reviews', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id')
     .references(() => users.id, { onDelete: 'cascade' })
@@ -307,4 +324,31 @@ export const syncLogsRelations = relations(syncLogs, ({ one }) => ({
     fields: [syncLogs.integrationId],
     references: [channelIntegrations.id],
   }),
+}))
+
+export const channelReviewsRelations = relations(channelReviews, ({ one }) => ({
+  user: one(users, {
+    fields: [channelReviews.userId],
+    references: [users.id],
+  }),
+  order: one(orders, {
+    fields: [channelReviews.orderId],
+    references: [orders.id],
+  }),
+}))
+
+export const csMemosRelations = relations(csMemos, ({ one }) => ({
+  user: one(users, {
+    fields: [csMemos.userId],
+    references: [users.id],
+  }),
+  order: one(orders, {
+    fields: [csMemos.orderId],
+    references: [orders.id],
+  }),
+}))
+
+export const ordersRelations = relations(orders, ({ many }) => ({
+  csMemos: many(csMemos),
+  orderItems: many(orderItems),
 }))

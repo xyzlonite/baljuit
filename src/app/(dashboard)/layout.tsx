@@ -58,6 +58,12 @@ export default async function DashboardLayout({
             >
               정산
             </a>
+            <a
+              href="/cs-memos"
+              className="text-slate-600 hover:text-slate-900"
+            >
+              CS
+            </a>
           </div>
           <div className="ml-auto flex items-center gap-4">
             <span className="text-sm text-slate-600">
