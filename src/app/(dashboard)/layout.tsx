@@ -23,6 +23,12 @@ export default async function DashboardLayout({
           </a>
           <div className="ml-8 flex gap-4 text-sm">
             <a
+              href="/suppliers"
+              className="text-slate-600 hover:text-slate-900"
+            >
+              공급업체
+            </a>
+            <a
               href="/integrations"
               className="text-slate-600 hover:text-slate-900"
             >
