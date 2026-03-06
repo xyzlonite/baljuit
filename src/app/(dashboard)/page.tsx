@@ -1,0 +1,65 @@
+import { redirect } from 'next/navigation'
+import { auth } from '@/lib/auth'
+import { getDashboardStats } from '@/lib/db/queries/dashboard'
+import { StatsCard } from '@/components/dashboard/StatsCard'
+import { PendingOrderAlert } from '@/components/dashboard/PendingOrderAlert'
+import { ChannelChart } from '@/components/dashboard/ChannelChart'
+import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable'
+
+// 대시보드 홈 페이지 - 서버 컴포넌트
+export default async function DashboardPage() {
+  const session = await auth()
+  if (!session?.user?.id) {
+    redirect('/login')
+  }
+
+  const stats = await getDashboardStats(session.user.id)
+
+  return (
+    <div className="space-y-6 p-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">대시보드</h1>
+        <p className="mt-1 text-sm text-gray-500">주문 현황을 한눈에 확인하세요.</p>
+      </div>
+
+      {/* 미처리 주문 경고 */}
+      {stats.pendingOldOrders > 0 && (
+        <PendingOrderAlert count={stats.pendingOldOrders} />
+      )}
+
+      {/* KPI 통계 카드 */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatsCard
+          title="오늘 주문"
+          value={stats.todayOrders}
+          subtitle="금일 신규 주문"
+        />
+        <StatsCard
+          title="주간 주문"
+          value={stats.weekOrders}
+          subtitle="최근 7일"
+        />
+        <StatsCard
+          title="월간 주문"
+          value={stats.monthOrders}
+          subtitle="이번 달"
+        />
+        <StatsCard
+          title="미처리 주문"
+          value={stats.pendingOrders}
+          subtitle={`3일 이상: ${stats.pendingOldOrders}건`}
+        />
+      </div>
+
+      {/* 채널 분포 + 최근 주문 */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-1">
+          <ChannelChart data={stats.channelStats} />
+        </div>
+        <div className="lg:col-span-2">
+          <RecentOrdersTable orders={stats.recentOrders} />
+        </div>
+      </div>
+    </div>
+  )
+}
