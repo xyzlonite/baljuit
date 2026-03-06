@@ -1,6 +1,15 @@
 import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
+import { CheckCircle, XCircle, AlertCircle, Loader2, RefreshCw } from 'lucide-react'
 
 interface SyncLog {
   id: string
@@ -37,51 +46,83 @@ const SYNC_TYPE_LABELS: Record<string, string> = {
   reviews: '리뷰/문의',
 }
 
+function StatusIcon({ status }: { status: string }) {
+  switch (status) {
+    case 'success':
+      return <CheckCircle className="h-4 w-4 text-green-500" />
+    case 'failed':
+      return <XCircle className="h-4 w-4 text-red-500" />
+    case 'partial':
+      return <AlertCircle className="h-4 w-4 text-amber-500" />
+    case 'running':
+      return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+    default:
+      return <RefreshCw className="h-4 w-4 text-slate-400" />
+  }
+}
+
 export function SyncLogTable({ logs }: SyncLogTableProps) {
   if (logs.length === 0) {
     return (
-      <div className="rounded-md border border-slate-200 p-8 text-center text-sm text-slate-500">
-        동기화 이력이 없습니다
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-12 text-center">
+        <RefreshCw className="mb-3 h-8 w-8 text-slate-300" />
+        <p className="text-sm text-slate-500">동기화 이력이 없습니다</p>
       </div>
     )
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border border-slate-200">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-slate-200 bg-slate-50">
-            <th className="px-4 py-3 text-left font-medium text-slate-600">유형</th>
-            <th className="px-4 py-3 text-left font-medium text-slate-600">상태</th>
-            <th className="px-4 py-3 text-right font-medium text-slate-600">수집</th>
-            <th className="px-4 py-3 text-right font-medium text-slate-600">스킵</th>
-            <th className="px-4 py-3 text-left font-medium text-slate-600">시작 시간</th>
-            <th className="px-4 py-3 text-left font-medium text-slate-600">오류</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-slate-50">
+            <TableHead className="w-24">유형</TableHead>
+            <TableHead className="w-32">상태</TableHead>
+            <TableHead className="w-20 text-right">수집</TableHead>
+            <TableHead className="w-20 text-right">스킵</TableHead>
+            <TableHead className="w-36">시작 시간</TableHead>
+            <TableHead>오류</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {logs.map((log) => (
-            <tr key={log.id} className="border-b border-slate-100 last:border-0">
-              <td className="px-4 py-3">
+            <TableRow key={log.id}>
+              <TableCell className="font-medium">
                 {SYNC_TYPE_LABELS[log.syncType] ?? log.syncType}
-              </td>
-              <td className="px-4 py-3">
-                <Badge variant={STATUS_VARIANTS[log.status] ?? 'outline'}>
-                  {STATUS_LABELS[log.status] ?? log.status}
-                </Badge>
-              </td>
-              <td className="px-4 py-3 text-right">{log.itemsSynced ?? 0}</td>
-              <td className="px-4 py-3 text-right">{log.itemsSkipped ?? 0}</td>
-              <td className="px-4 py-3 text-slate-500">
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center gap-1.5">
+                  <StatusIcon status={log.status} />
+                  <Badge variant={STATUS_VARIANTS[log.status] ?? 'outline'} className="text-xs">
+                    {STATUS_LABELS[log.status] ?? log.status}
+                  </Badge>
+                </div>
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {(log.itemsSynced ?? 0).toLocaleString()}
+              </TableCell>
+              <TableCell className="text-right tabular-nums text-slate-500">
+                {(log.itemsSkipped ?? 0).toLocaleString()}
+              </TableCell>
+              <TableCell className="text-slate-500">
                 {format(log.startedAt, 'MM.dd HH:mm', { locale: ko })}
-              </td>
-              <td className="px-4 py-3 max-w-xs truncate text-red-500">
-                {log.errorMessage ?? '-'}
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell className="max-w-xs">
+                {log.errorMessage ? (
+                  <span
+                    className="block truncate text-xs text-red-500"
+                    title={log.errorMessage}
+                  >
+                    {log.errorMessage}
+                  </span>
+                ) : (
+                  <span className="text-slate-300">-</span>
+                )}
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

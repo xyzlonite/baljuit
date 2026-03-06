@@ -5,11 +5,19 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import type { Supplier } from '@/lib/db/queries/suppliers'
 
 interface SupplierFormProps {
   // 수정 시 기존 데이터 전달, 생성 시 undefined
   supplier?: Supplier
+}
+
+interface FormErrors {
+  name?: string
+  email?: string
+  phone?: string
 }
 
 export function SupplierForm({ supplier }: SupplierFormProps) {
@@ -25,16 +33,65 @@ export function SupplierForm({ supplier }: SupplierFormProps) {
   })
 
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+    // 입력 시 해당 필드 에러 초기화
+    if (fieldErrors[name as keyof FormErrors]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: undefined }))
+    }
+  }
+
+  // 전화번호 자동 포맷팅
+  function handlePhoneChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const raw = e.target.value.replace(/[^0-9]/g, '')
+    let formatted = raw
+    if (raw.length >= 7) {
+      if (raw.startsWith('02')) {
+        // 서울 지역번호 02
+        formatted =
+          raw.length <= 9
+            ? `${raw.slice(0, 2)}-${raw.slice(2, 5)}-${raw.slice(5)}`
+            : `${raw.slice(0, 2)}-${raw.slice(2, 6)}-${raw.slice(6, 10)}`
+      } else {
+        formatted =
+          raw.length <= 10
+            ? `${raw.slice(0, 3)}-${raw.slice(3, 6)}-${raw.slice(6)}`
+            : `${raw.slice(0, 3)}-${raw.slice(3, 7)}-${raw.slice(7, 11)}`
+      }
+    } else if (raw.length >= 4) {
+      formatted = `${raw.slice(0, 3)}-${raw.slice(3)}`
+    }
+    setFormData((prev) => ({ ...prev, phone: formatted }))
+    if (fieldErrors.phone) {
+      setFieldErrors((prev) => ({ ...prev, phone: undefined }))
+    }
+  }
+
+  function validate(): boolean {
+    const errors: FormErrors = {}
+
+    if (!formData.name.trim()) {
+      errors.name = '공급업체명을 입력해 주세요'
+    }
+
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = '올바른 이메일 형식을 입력해 주세요'
+    }
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+
+    if (!validate()) return
+
     setIsSubmitting(true)
 
     try {
@@ -43,11 +100,11 @@ export function SupplierForm({ supplier }: SupplierFormProps) {
 
       // 빈 문자열은 null로 변환
       const payload = {
-        name: formData.name,
-        contactName: formData.contactName || null,
-        email: formData.email || null,
-        phone: formData.phone || null,
-        memo: formData.memo || null,
+        name: formData.name.trim(),
+        contactName: formData.contactName.trim() || null,
+        email: formData.email.trim() || null,
+        phone: formData.phone.trim() || null,
+        memo: formData.memo.trim() || null,
       }
 
       const response = await fetch(url, {
@@ -74,20 +131,23 @@ export function SupplierForm({ supplier }: SupplierFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* 전체 에러 알림 */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-          {error === '플랜 한도를 초과했습니다' ? (
-            <div>
-              <p className="font-medium">무료 플랜 한도 초과</p>
-              <p className="mt-1">
-                무료 플랜은 공급업체를 최대 3개까지 등록할 수 있습니다. 더 많은 공급업체를
-                등록하려면 유료 플랜으로 업그레이드하세요.
-              </p>
-            </div>
-          ) : (
-            error
-          )}
-        </div>
+        <Alert variant="destructive">
+          <AlertDescription>
+            {error === '플랜 한도를 초과했습니다' ? (
+              <div>
+                <p className="font-medium">무료 플랜 한도 초과</p>
+                <p className="mt-1">
+                  무료 플랜은 공급업체를 최대 3개까지 등록할 수 있습니다. 더 많은 공급업체를
+                  등록하려면 유료 플랜으로 업그레이드하세요.
+                </p>
+              </div>
+            ) : (
+              error
+            )}
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* 공급업체명 (필수) */}
@@ -100,10 +160,16 @@ export function SupplierForm({ supplier }: SupplierFormProps) {
           name="name"
           value={formData.name}
           onChange={handleChange}
-          placeholder="공급업체 이름을 입력하세요"
+          placeholder="예: 주식회사 한국물산"
           required
           maxLength={255}
+          aria-invalid={!!fieldErrors.name}
+          aria-describedby={fieldErrors.name ? 'name-error' : undefined}
+          className={fieldErrors.name ? 'border-red-400 focus-visible:ring-red-400' : ''}
         />
+        {fieldErrors.name && (
+          <p id="name-error" className="text-xs text-red-500">{fieldErrors.name}</p>
+        )}
       </div>
 
       {/* 담당자 */}
@@ -128,9 +194,15 @@ export function SupplierForm({ supplier }: SupplierFormProps) {
           type="email"
           value={formData.email}
           onChange={handleChange}
-          placeholder="example@email.com"
+          placeholder="example@company.com"
           maxLength={255}
+          aria-invalid={!!fieldErrors.email}
+          aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+          className={fieldErrors.email ? 'border-red-400 focus-visible:ring-red-400' : ''}
         />
+        {fieldErrors.email && (
+          <p id="email-error" className="text-xs text-red-500">{fieldErrors.email}</p>
+        )}
       </div>
 
       {/* 전화번호 */}
@@ -140,24 +212,32 @@ export function SupplierForm({ supplier }: SupplierFormProps) {
           id="phone"
           name="phone"
           value={formData.phone}
-          onChange={handleChange}
+          onChange={handlePhoneChange}
           placeholder="010-0000-0000"
-          maxLength={50}
+          maxLength={20}
+          inputMode="tel"
+          aria-invalid={!!fieldErrors.phone}
+          aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
+          className={fieldErrors.phone ? 'border-red-400 focus-visible:ring-red-400' : ''}
         />
+        {fieldErrors.phone && (
+          <p id="phone-error" className="text-xs text-red-500">{fieldErrors.phone}</p>
+        )}
       </div>
 
       {/* 메모 */}
       <div className="space-y-2">
         <Label htmlFor="memo">메모</Label>
-        <textarea
+        <Textarea
           id="memo"
           name="memo"
           value={formData.memo}
           onChange={handleChange}
-          placeholder="공급업체에 대한 메모를 입력하세요"
+          placeholder="공급업체에 대한 메모를 입력하세요 (결제 조건, 배송 정보 등)"
           rows={4}
-          className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="resize-none"
         />
+        <p className="text-xs text-slate-400">{formData.memo.length} / 1000자</p>
       </div>
 
       {/* 버튼 */}

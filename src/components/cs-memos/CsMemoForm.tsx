@@ -3,6 +3,13 @@
 import { useState } from 'react'
 import { TagInput } from './TagInput'
 import type { CsMemo } from '@/lib/db/queries/cs-memos'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Loader2 } from 'lucide-react'
+
+const MAX_CONTENT_LENGTH = 2000
 
 interface CsMemoFormProps {
   orderId?: string | null
@@ -41,49 +48,61 @@ export function CsMemoForm({
     }
   }
 
+  const charCount = content.length
+  const isOverLimit = charCount > MAX_CONTENT_LENGTH
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div>
-        <label className="mb-1 block text-sm font-medium text-slate-700">
-          메모 내용 <span className="text-red-500">*</span>
-        </label>
-        <textarea
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="memo-content">
+            메모 내용 <span className="text-red-500">*</span>
+          </Label>
+          <span className={`text-xs ${isOverLimit ? 'text-red-500' : 'text-slate-400'}`}>
+            {charCount} / {MAX_CONTENT_LENGTH}
+          </span>
+        </div>
+        <Textarea
+          id="memo-content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          rows={4}
+          rows={5}
           placeholder="CS 메모 내용을 입력하세요"
-          className="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           disabled={loading}
+          className={isOverLimit ? 'border-red-500 focus-visible:ring-red-500' : ''}
         />
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-slate-700">태그</label>
+      <div className="space-y-1.5">
+        <Label>태그</Label>
         <TagInput tags={tags} onChange={setTags} disabled={loading} />
+        <p className="text-xs text-slate-400">Enter 또는 쉼표로 태그를 추가하세요</p>
       </div>
 
       {error && (
-        <p className="text-sm text-red-600">{error}</p>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
       <div className="flex justify-end gap-2">
         {onCancel && (
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={onCancel}
             disabled={loading}
-            className="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
           >
             취소
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="submit"
-          disabled={loading}
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+          disabled={loading || isOverLimit}
         >
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {loading ? '저장 중...' : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   )

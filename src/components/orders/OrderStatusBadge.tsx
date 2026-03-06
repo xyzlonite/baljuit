@@ -6,43 +6,52 @@ interface OrderStatusBadgeProps {
   status: string
 }
 
-const statusConfig: Record<string, { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'outline'; className: string }> = {
+const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string; border: string }> = {
   pending: {
-    label: '대기중',
-    variant: 'outline',
-    className: 'bg-gray-100 text-gray-700 hover:bg-gray-100 border-gray-300',
+    label: '미처리',
+    bg: 'bg-amber-100',
+    text: 'text-amber-800',
+    border: 'border-amber-200',
   },
   ordered: {
-    label: '주문완료',
-    variant: 'default',
-    className: 'bg-blue-100 text-blue-700 hover:bg-blue-100',
+    label: '발주완료',
+    bg: 'bg-blue-100',
+    text: 'text-blue-800',
+    border: 'border-blue-200',
   },
   shipped: {
     label: '배송중',
-    variant: 'warning',
-    className: 'bg-orange-100 text-orange-700 hover:bg-orange-100',
+    bg: 'bg-purple-100',
+    text: 'text-purple-800',
+    border: 'border-purple-200',
   },
   completed: {
     label: '완료',
-    variant: 'success',
-    className: 'bg-green-100 text-green-700 hover:bg-green-100',
+    bg: 'bg-green-100',
+    text: 'text-green-800',
+    border: 'border-green-200',
   },
   cancelled: {
     label: '취소',
-    variant: 'destructive',
-    className: 'bg-red-100 text-red-700 hover:bg-red-100',
+    bg: 'bg-red-100',
+    text: 'text-red-800',
+    border: 'border-red-200',
   },
 }
 
 export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
-  const config = statusConfig[status] ?? {
+  const config = STATUS_CONFIG[status] ?? {
     label: status,
-    variant: 'outline' as const,
-    className: 'bg-gray-100 text-gray-700',
+    bg: 'bg-gray-100',
+    text: 'text-gray-800',
+    border: 'border-gray-200',
   }
 
   return (
-    <Badge variant={config.variant} className={config.className}>
+    <Badge
+      variant="outline"
+      className={`${config.bg} ${config.text} ${config.border} hover:${config.bg} border font-medium`}
+    >
       {config.label}
     </Badge>
   )

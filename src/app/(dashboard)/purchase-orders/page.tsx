@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { PurchaseOrderService } from '@/lib/services/purchase-order.service'
 import { PurchaseOrderList } from '@/components/purchase-orders/PurchaseOrderList'
+import { Button } from '@/components/ui/button'
+import { Plus } from 'lucide-react'
 
 const service = new PurchaseOrderService()
 
@@ -16,13 +19,18 @@ export default async function PurchaseOrdersPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">발주서</h1>
-        <a
-          href="/purchase-orders/generate"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          발주서 생성
-        </a>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">발주서</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            공급업체별 발주서를 관리하세요.
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/purchase-orders/generate">
+            <Plus className="h-4 w-4 mr-2" />
+            발주서 생성
+          </Link>
+        </Button>
       </div>
       <PurchaseOrderList purchaseOrders={purchaseOrders} />
     </div>

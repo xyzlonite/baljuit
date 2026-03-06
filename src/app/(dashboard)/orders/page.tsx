@@ -45,9 +45,14 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           <h1 className="text-2xl font-bold text-slate-900">주문 관리</h1>
           <p className="mt-1 text-sm text-slate-500">총 {total}건의 주문</p>
         </div>
-        <a href="/orders/new">
-          <Button>+ 주문 등록</Button>
-        </a>
+        <div className="flex gap-2">
+          <a href="/orders/import">
+            <Button variant="outline">엑셀 임포트</Button>
+          </a>
+          <a href="/orders/new">
+            <Button>+ 주문 등록</Button>
+          </a>
+        </div>
       </div>
 
       <div className="space-y-4">

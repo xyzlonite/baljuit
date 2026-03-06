@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import MonthlyStats from '@/components/settlements/MonthlyStats'
 import MarginTable from '@/components/settlements/MarginTable'
 import SupplierSettlement from '@/components/settlements/SupplierSettlement'
+import { Download, BarChart2, Package, Truck } from 'lucide-react'
 
 interface MonthlySettlement {
   totalPurchase: number
@@ -20,12 +21,21 @@ interface MonthlySettlement {
   }[]
 }
 
+type TabKey = 'summary' | 'margin' | 'supplier'
+
+const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+  { key: 'summary', label: '월별 통계', icon: <BarChart2 className="h-4 w-4" /> },
+  { key: 'margin', label: '상품별 마진', icon: <Package className="h-4 w-4" /> },
+  { key: 'supplier', label: '공급업체별 정산', icon: <Truck className="h-4 w-4" /> },
+]
+
 export default function SettlementsPage() {
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth() + 1)
   const [settlementData, setSettlementData] = useState<MonthlySettlement | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [activeTab, setActiveTab] = useState<TabKey>('summary')
 
   const handleDataLoaded = useCallback((data: MonthlySettlement) => {
     setSettlementData(data)
@@ -66,7 +76,9 @@ export default function SettlementsPage() {
           onClick={handleExport}
           disabled={exporting}
           variant="outline"
+          className="gap-2"
         >
+          <Download className="h-4 w-4" />
           {exporting ? '내보내는 중...' : '엑셀 내보내기'}
         </Button>
       </div>
@@ -97,24 +109,62 @@ export default function SettlementsPage() {
         </select>
       </div>
 
-      {/* 요약 카드 */}
-      <div className="mb-8">
-        <MonthlyStats year={year} month={month} onDataLoaded={handleDataLoaded} />
+      {/* 탭 네비게이션 */}
+      <div className="mb-6 flex gap-1 border-b border-slate-200">
+        {TABS.map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px ${
+              activeTab === tab.key
+                ? 'border-slate-900 text-slate-900'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* 상품별 마진 */}
-      {settlementData && (
-        <div className="mb-8">
-          <h2 className="mb-3 text-lg font-semibold text-slate-800">상품별 마진</h2>
-          <MarginTable products={settlementData.byProduct} />
+      {/* 탭 컨텐츠 */}
+      {activeTab === 'summary' && (
+        <MonthlyStats year={year} month={month} onDataLoaded={handleDataLoaded} />
+      )}
+
+      {activeTab === 'margin' && (
+        <div>
+          {settlementData ? (
+            <MarginTable products={settlementData.byProduct} />
+          ) : (
+            <div className="text-center py-8 text-slate-400 text-sm">
+              <p>먼저 &apos;월별 통계&apos; 탭을 방문하여 데이터를 로드해주세요.</p>
+              <button
+                onClick={() => setActiveTab('summary')}
+                className="mt-2 text-blue-600 underline text-sm"
+              >
+                월별 통계로 이동
+              </button>
+            </div>
+          )}
         </div>
       )}
 
-      {/* 공급업체별 매입 */}
-      {settlementData && (
-        <div className="mb-8">
-          <h2 className="mb-3 text-lg font-semibold text-slate-800">공급업체별 매입</h2>
-          <SupplierSettlement suppliers={settlementData.bySupplier} />
+      {activeTab === 'supplier' && (
+        <div>
+          {settlementData ? (
+            <SupplierSettlement suppliers={settlementData.bySupplier} />
+          ) : (
+            <div className="text-center py-8 text-slate-400 text-sm">
+              <p>먼저 &apos;월별 통계&apos; 탭을 방문하여 데이터를 로드해주세요.</p>
+              <button
+                onClick={() => setActiveTab('summary')}
+                className="mt-2 text-blue-600 underline text-sm"
+              >
+                월별 통계로 이동
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

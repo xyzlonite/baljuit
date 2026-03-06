@@ -1,24 +1,31 @@
 import Link from 'next/link'
+import { AlertTriangle } from 'lucide-react'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 
 interface PendingOrderAlertProps {
   count: number
 }
 
-// 미처리 주문 경고 배너 (3일 이상 누적된 경우)
+// 미처리 주문 경고 알림 컴포넌트 - shadcn Alert 사용
 export function PendingOrderAlert({ count }: PendingOrderAlertProps) {
   if (count === 0) return null
 
   return (
-    <div className="flex items-center justify-between rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3">
-      <p className="text-sm font-medium text-yellow-800">
-        ⚠️ {count}건의 미발주 주문이 3일 이상 누적되었습니다.
-      </p>
-      <Link
-        href="/purchase-orders/new"
-        className="ml-4 shrink-0 rounded-md bg-yellow-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-yellow-700"
-      >
-        발주서 생성하기
-      </Link>
-    </div>
+    <Alert variant="warning">
+      <AlertTriangle className="h-4 w-4" />
+      <AlertTitle>미처리 주문 알림</AlertTitle>
+      <AlertDescription className="flex items-center justify-between">
+        <span>{count}건의 주문이 3일 이상 처리되지 않았습니다.</span>
+        <Button
+          asChild
+          size="sm"
+          variant="outline"
+          className="ml-4 border-amber-300 hover:bg-amber-100"
+        >
+          <Link href="/purchase-orders/generate">발주서 생성</Link>
+        </Button>
+      </AlertDescription>
+    </Alert>
   )
 }

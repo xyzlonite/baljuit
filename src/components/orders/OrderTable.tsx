@@ -2,8 +2,26 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { format } from 'date-fns'
+import { ko } from 'date-fns/locale'
+import { MoreHorizontal, Trash2, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { OrderStatusBadge } from './OrderStatusBadge'
 import type { Order } from '@/lib/db/queries/orders'
 import { CHANNEL_OPTIONS, ORDER_STATUS_OPTIONS } from '@/lib/validators/order.schema'
@@ -25,7 +43,20 @@ const formatAmount = (amount: string | null) => {
 
 const formatDate = (date: Date | null) => {
   if (!date) return '-'
-  return new Date(date).toLocaleDateString('ko-KR')
+  try {
+    return format(new Date(date), 'yyyy.MM.dd', { locale: ko })
+  } catch {
+    return '-'
+  }
+}
+
+// 각 상태에서 전환 가능한 다음 상태 목록
+const NEXT_STATUS_OPTIONS: Record<string, string[]> = {
+  pending: ['ordered', 'cancelled'],
+  ordered: ['shipped', 'cancelled'],
+  shipped: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
 }
 
 export function OrderTable({ orders, total, page, limit }: OrderTableProps) {
@@ -53,7 +84,8 @@ export function OrderTable({ orders, total, page, limit }: OrderTableProps) {
     }
   }
 
-  const handleDelete = async (orderId: string) => {
+  const handleDelete = async (orderId: string, e: React.MouseEvent) => {
+    e.stopPropagation()
     if (!confirm('주문을 삭제하시겠습니까?')) return
     const res = await fetch(`/api/orders/${orderId}`, { method: 'DELETE' })
     if (!res.ok) {
@@ -63,118 +95,128 @@ export function OrderTable({ orders, total, page, limit }: OrderTableProps) {
     router.refresh()
   }
 
-  const nextStatusOptions: Record<string, string[]> = {
-    pending: ['ordered', 'cancelled'],
-    ordered: ['shipped', 'cancelled'],
-    shipped: ['completed', 'cancelled'],
-    completed: [],
-    cancelled: [],
+  const handleRowClick = (orderId: string) => {
+    router.push(`/orders/${orderId}`)
   }
 
   if (orders.length === 0) {
     return (
-      <Card className="flex h-40 items-center justify-center text-slate-400">
-        주문 내역이 없습니다
-      </Card>
+      <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-white text-slate-400">
+        <p className="text-sm font-medium">주문 내역이 없습니다</p>
+        <p className="mt-1 text-xs">필터를 변경하거나 새 주문을 등록해보세요</p>
+      </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50">
-              <th className="p-3 text-left font-medium text-slate-600">주문일</th>
-              <th className="p-3 text-left font-medium text-slate-600">채널</th>
-              <th className="p-3 text-left font-medium text-slate-600">구매자</th>
-              <th className="p-3 text-left font-medium text-slate-600">상품</th>
-              <th className="p-3 text-right font-medium text-slate-600">총액</th>
-              <th className="p-3 text-center font-medium text-slate-600">상태</th>
-              <th className="p-3 text-center font-medium text-slate-600">액션</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-slate-50 hover:bg-slate-50">
+              <TableHead className="font-semibold text-slate-600">주문일</TableHead>
+              <TableHead className="font-semibold text-slate-600">채널</TableHead>
+              <TableHead className="font-semibold text-slate-600">구매자</TableHead>
+              <TableHead className="font-semibold text-slate-600">상품</TableHead>
+              <TableHead className="text-right font-semibold text-slate-600">총액</TableHead>
+              <TableHead className="text-center font-semibold text-slate-600">상태</TableHead>
+              <TableHead className="w-12 font-semibold text-slate-600"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {orders.map((order) => {
-              const nextStatuses = nextStatusOptions[order.status] ?? []
+              const nextStatuses = NEXT_STATUS_OPTIONS[order.status] ?? []
+              const isChanging = changingStatus === order.id
+
               return (
-                <tr
+                <TableRow
                   key={order.id}
-                  className="border-b border-slate-50 hover:bg-slate-50"
+                  className="cursor-pointer hover:bg-slate-50"
+                  onClick={() => handleRowClick(order.id)}
                 >
-                  <td className="p-3 text-slate-600">{formatDate(order.orderedAt)}</td>
-                  <td className="p-3 text-slate-600">{channelLabel(order.channel)}</td>
-                  <td className="p-3">
+                  <TableCell className="text-slate-600">
+                    {formatDate(order.orderedAt)}
+                  </TableCell>
+                  <TableCell className="text-slate-600">
+                    {channelLabel(order.channel)}
+                  </TableCell>
+                  <TableCell>
                     <div className="font-medium text-slate-800">{order.buyerName ?? '-'}</div>
-                    <div className="text-xs text-slate-400">{order.buyerPhone ?? ''}</div>
-                  </td>
-                  <td className="p-3">
-                    <a
-                      href={`/orders/${order.id}`}
-                      className="text-blue-600 hover:underline"
-                    >
-                      상세 보기
-                    </a>
-                  </td>
-                  <td className="p-3 text-right font-medium text-slate-800">
+                    {order.buyerPhone && (
+                      <div className="text-xs text-slate-400">{order.buyerPhone}</div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-slate-600">상세 보기</span>
+                  </TableCell>
+                  <TableCell className="text-right font-medium text-slate-800">
                     {formatAmount(order.totalAmount)}
-                  </td>
-                  <td className="p-3 text-center">
+                  </TableCell>
+                  <TableCell className="text-center">
                     <OrderStatusBadge status={order.status} />
-                  </td>
-                  <td className="p-3">
-                    <div className="flex items-center justify-center gap-2">
-                      {nextStatuses.length > 0 && (
-                        <select
-                          className="h-7 rounded border border-slate-200 px-1 text-xs"
-                          value=""
-                          disabled={changingStatus === order.id}
-                          onChange={(e) => {
-                            if (e.target.value) {
-                              handleStatusChange(order.id, e.target.value)
-                              e.target.value = ''
-                            }
-                          }}
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0"
+                          onClick={(e) => e.stopPropagation()}
+                          disabled={isChanging}
                         >
-                          <option value="">상태변경</option>
-                          {nextStatuses.map((s) => (
-                            <option key={s} value={s}>
-                              {ORDER_STATUS_OPTIONS.find((o) => o.value === s)?.label ?? s}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 px-2 text-xs text-red-500 hover:text-red-700"
-                        onClick={() => handleDelete(order.id)}
-                      >
-                        삭제
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
+                          <span className="sr-only">메뉴 열기</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenuLabel>액션</DropdownMenuLabel>
+                        {nextStatuses.length > 0 && (
+                          <>
+                            <DropdownMenuSeparator />
+                            {nextStatuses.map((s) => (
+                              <DropdownMenuItem
+                                key={s}
+                                onClick={() => handleStatusChange(order.id, s)}
+                                className="gap-2"
+                              >
+                                <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                                {ORDER_STATUS_OPTIONS.find((o) => o.value === s)?.label ?? s}
+                                으로 변경
+                              </DropdownMenuItem>
+                            ))}
+                            <DropdownMenuSeparator />
+                          </>
+                        )}
+                        <DropdownMenuItem
+                          className="gap-2 text-red-600 focus:text-red-600"
+                          onClick={(e) => handleDelete(order.id, e)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          삭제
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
               )
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {/* 페이지네이션 */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-slate-500">
-            총 {total}건 중 {(page - 1) * limit + 1}-{Math.min(page * limit, total)}건
+            총 {total}건 중 {(page - 1) * limit + 1}–{Math.min(page * limit, total)}건
           </span>
           <div className="flex gap-2">
             <Button
               variant="outline"
               size="sm"
               disabled={page <= 1}
-              onClick={() =>
-                router.push(`?page=${page - 1}`)
-              }
+              onClick={() => router.push(`?page=${page - 1}`)}
             >
               이전
             </Button>
@@ -185,9 +227,7 @@ export function OrderTable({ orders, total, page, limit }: OrderTableProps) {
               variant="outline"
               size="sm"
               disabled={page >= totalPages}
-              onClick={() =>
-                router.push(`?page=${page + 1}`)
-              }
+              onClick={() => router.push(`?page=${page + 1}`)}
             >
               다음
             </Button>

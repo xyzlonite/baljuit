@@ -5,16 +5,23 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import type { Product } from '@/lib/db/queries/products'
-
-// 채널 이름 한글 매핑
-const CHANNEL_LABELS: Record<string, string> = {
-  smartstore: '스마트스토어',
-  coupang: '쿠팡',
-  gmarket: 'G마켓',
-  '11st': '11번가',
-  auction: '옥션',
-}
 
 // 가격 포맷팅
 function formatPrice(price: string | null | undefined): string {
@@ -22,6 +29,16 @@ function formatPrice(price: string | null | undefined): string {
   const num = parseFloat(price)
   if (isNaN(num)) return '-'
   return `${num.toLocaleString('ko-KR')}원`
+}
+
+// 마진율 계산
+function calcMargin(costPrice: string | null | undefined, sellPrice: string | null | undefined): string {
+  if (!costPrice || !sellPrice) return '-'
+  const cost = parseFloat(costPrice)
+  const sell = parseFloat(sellPrice)
+  if (isNaN(cost) || isNaN(sell) || sell === 0) return '-'
+  const margin = ((sell - cost) / sell) * 100
+  return `${margin.toFixed(1)}%`
 }
 
 interface ProductTableProps {
@@ -34,41 +51,45 @@ interface ProductTableProps {
 export function ProductTable({ products, total, page, limit }: ProductTableProps) {
   const router = useRouter()
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [search, setSearch] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
 
   const totalPages = Math.ceil(total / limit)
 
-  // 검색 디바운스 처리
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchInput(value)
-    const timer = setTimeout(() => {
-      setSearch(value)
-      // 검색 시 URL 파라미터 업데이트
-      const params = new URLSearchParams()
-      if (value) params.set('search', value)
-      params.set('page', '1')
-      router.push(`/products?${params.toString()}`)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [router])
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchInput(value)
+      const timer = setTimeout(() => {
+        setSearch(value)
+        const params = new URLSearchParams()
+        if (value) params.set('search', value)
+        params.set('page', '1')
+        router.push(`/products?${params.toString()}`)
+      }, 300)
+      return () => clearTimeout(timer)
+    },
+    [router],
+  )
 
-  async function handleDelete(id: string, name: string) {
-    if (!confirm(`"${name}" 상품을 삭제하시겠습니까?`)) return
+  async function handleDeleteConfirm() {
+    if (!deleteTarget) return
 
-    setDeletingId(id)
+    setIsDeleting(true)
     try {
-      const response = await fetch(`/api/products/${id}`, { method: 'DELETE' })
+      const response = await fetch(`/api/products/${deleteTarget.id}`, { method: 'DELETE' })
       if (!response.ok) {
         const data = await response.json()
         alert(data.error ?? '삭제에 실패했습니다')
         return
       }
+      setDeleteTarget(null)
       router.refresh()
     } catch {
       alert('삭제 중 오류가 발생했습니다')
     } finally {
-      setDeletingId(null)
+      setIsDeleting(false)
     }
   }
 
@@ -81,6 +102,36 @@ export function ProductTable({ products, total, page, limit }: ProductTableProps
 
   return (
     <div className="space-y-4">
+      {/* 삭제 확인 Dialog */}
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>상품 삭제</DialogTitle>
+            <DialogDescription>
+              <span className="font-medium text-slate-900">&ldquo;{deleteTarget?.name}&rdquo;</span> 상품을 삭제하시겠습니까?
+              <br />
+              이 작업은 되돌릴 수 없습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              disabled={isDeleting}
+            >
+              취소
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+            >
+              {isDeleting ? '삭제 중...' : '삭제'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* 검색 */}
       <div className="flex items-center gap-4">
         <Input
@@ -94,53 +145,78 @@ export function ProductTable({ products, total, page, limit }: ProductTableProps
 
       {/* 테이블 */}
       {products.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center">
+        <div className="rounded-lg border border-dashed border-slate-300 p-12 text-center">
           <p className="text-slate-500">등록된 상품이 없습니다.</p>
           <p className="mt-1 text-sm text-slate-400">새 상품을 추가해 보세요.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium text-slate-600">SKU</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-600">상품명</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-600">공급가</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-600">판매가</th>
-                <th className="px-4 py-3 text-right font-medium text-slate-600">관리</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {products.map((product) => (
-                <tr key={product.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-slate-700">{product.sku}</td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{product.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{formatPrice(product.costPrice)}</td>
-                  <td className="px-4 py-3 text-slate-600">{formatPrice(product.sellPrice)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => router.push(`/products/${product.id}`)}
-                      >
-                        상세/수정
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                        onClick={() => handleDelete(product.id, product.name)}
-                        disabled={deletingId === product.id}
-                      >
-                        {deletingId === product.id ? '삭제 중...' : '삭제'}
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="rounded-lg border border-slate-200 bg-white">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-slate-50">
+                <TableHead className="font-medium text-slate-600">SKU</TableHead>
+                <TableHead className="font-medium text-slate-600">상품명</TableHead>
+                <TableHead className="font-medium text-slate-600">공급업체</TableHead>
+                <TableHead className="font-medium text-slate-600">공급가</TableHead>
+                <TableHead className="font-medium text-slate-600">판매가</TableHead>
+                <TableHead className="font-medium text-slate-600">마진율</TableHead>
+                <TableHead className="text-right font-medium text-slate-600">관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.map((product) => {
+                const margin = calcMargin(product.costPrice, product.sellPrice)
+                const marginNum = parseFloat(margin)
+                return (
+                  <TableRow key={product.id}>
+                    <TableCell className="font-mono text-slate-700">{product.sku}</TableCell>
+                    <TableCell className="font-medium text-slate-900">{product.name}</TableCell>
+                    <TableCell className="text-slate-500 text-xs">
+                      {product.supplierId ? (
+                        <Badge variant="outline" className="font-normal text-xs">공급업체 있음</Badge>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-slate-600">{formatPrice(product.costPrice)}</TableCell>
+                    <TableCell className="text-slate-600">{formatPrice(product.sellPrice)}</TableCell>
+                    <TableCell>
+                      {margin !== '-' ? (
+                        <Badge
+                          variant={marginNum >= 30 ? 'default' : marginNum >= 10 ? 'success' : 'outline'}
+                          className="font-normal"
+                        >
+                          {margin}
+                        </Badge>
+                      ) : (
+                        <span className="text-slate-400 text-sm">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => router.push(`/products/${product.id}`)}
+                        >
+                          상세/수정
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                          onClick={() => setDeleteTarget({ id: product.id, name: product.name })}
+                          disabled={deletingId === product.id}
+                        >
+                          삭제
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
         </div>
       )}
 
