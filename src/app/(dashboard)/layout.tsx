@@ -46,6 +46,12 @@ export default async function DashboardLayout({
             >
               채널 연동
             </a>
+            <a
+              href="/purchase-orders"
+              className="text-slate-600 hover:text-slate-900"
+            >
+              발주서
+            </a>
           </div>
           <div className="ml-auto flex items-center gap-4">
             <span className="text-sm text-slate-600">

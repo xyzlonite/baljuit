@@ -184,35 +184,40 @@ export const orderItems = pgTable('order_items', {
 
 // ─── Purchase Orders ──────────────────────────────────────────
 export const purchaseOrders = pgTable('purchase_orders', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id')
-    .references(() => users.id, { onDelete: 'cascade' })
-    .notNull(),
-  supplierId: uuid('supplier_id')
-    .references(() => suppliers.id)
-    .notNull(),
-  status: varchar('status', { length: 50 }).default('draft').notNull(),
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  supplierId: uuid('supplier_id').references(() => suppliers.id, { onDelete: 'set null' }),
+  status: varchar('status', { length: 50 }).notNull().default('draft'),
   totalAmount: decimal('total_amount', { precision: 10, scale: 2 }),
   sentAt: timestamp('sent_at'),
-  memo: text('memo'),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  sentToEmail: varchar('sent_to_email', { length: 255 }),
+  note: text('note'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
 
 // ─── Purchase Order Items ─────────────────────────────────────
 export const purchaseOrderItems = pgTable('purchase_order_items', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  purchaseOrderId: uuid('purchase_order_id')
-    .references(() => purchaseOrders.id, { onDelete: 'cascade' })
-    .notNull(),
-  productId: uuid('product_id')
-    .references(() => products.id)
-    .notNull(),
+  id: uuid('id').defaultRandom().primaryKey(),
+  purchaseOrderId: uuid('purchase_order_id').notNull().references(() => purchaseOrders.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id').references(() => products.id, { onDelete: 'set null' }),
+  productName: varchar('product_name', { length: 255 }).notNull(),
   quantity: integer('quantity').notNull(),
   unitPrice: decimal('unit_price', { precision: 10, scale: 2 }),
-  totalPrice: decimal('total_price', { precision: 10, scale: 2 }),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
+  subtotal: decimal('subtotal', { precision: 10, scale: 2 }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+// ─── Purchase Order Orders (join table) ───────────────────────
+export const purchaseOrderOrders = pgTable('purchase_order_orders', {
+  purchaseOrderId: uuid('purchase_order_id').notNull().references(() => purchaseOrders.id, { onDelete: 'cascade' }),
+  orderId: uuid('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
+}, (table) => [
+  primaryKey({ columns: [table.purchaseOrderId, table.orderId] }),
+])
+
+export type PurchaseOrder = typeof purchaseOrders.$inferSelect
+export type PurchaseOrderItem = typeof purchaseOrderItems.$inferSelect
 
 // ─── CS Memos ─────────────────────────────────────────────────
 export const csMemos = pgTable('cs_memos', {
