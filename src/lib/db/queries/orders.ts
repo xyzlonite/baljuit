@@ -24,7 +24,7 @@ export async function getOrdersByUserId(
   const offset = (page - 1) * limit
 
   // 조건 목록 구성
-  const conditions = [eq(orders.userId, userId as unknown as `${string}-${string}-${string}-${string}-${string}`)]
+  const conditions = [eq(orders.userId, userId)]
 
   if (channel) {
     conditions.push(eq(orders.channel, channel))
@@ -82,7 +82,7 @@ export async function createOrder(data: {
   const result = await db
     .insert(orders)
     .values({
-      userId: data.userId as unknown as `${string}-${string}-${string}-${string}-${string}`,
+      userId: data.userId,
       channel: data.channel,
       channelOrderId,
       status: data.status ?? 'pending',
@@ -171,7 +171,7 @@ export async function countOrdersByUserIdInMonth(
     .from(orders)
     .where(
       and(
-        eq(orders.userId, userId as unknown as `${string}-${string}-${string}-${string}-${string}`),
+        eq(orders.userId, userId),
         gte(orders.createdAt, startDate),
         lte(orders.createdAt, endDate),
       ),

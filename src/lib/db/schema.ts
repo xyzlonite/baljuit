@@ -145,7 +145,8 @@ export const orders = pgTable(
   'orders',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: uuid('user_id')
+    // @MX:NOTE: Auth.js는 text ID를 사용하므로 uuid 대신 text로 통일 (SPEC-012)
+    userId: text('user_id')
       .references(() => users.id, { onDelete: 'cascade' })
       .notNull(),
     channel: varchar('channel', { length: 50 }).notNull(),
@@ -255,7 +256,8 @@ export type NotificationSetting = typeof notificationSettings.$inferSelect
 // @MX:NOTE: 인더마켓 등 채널에서 자동 수집한 리뷰/CS 데이터 (내부 메모와 구분)
 export const channelReviews = pgTable('channel_reviews', {
   id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id')
+  // @MX:NOTE: Auth.js text ID 호환 (SPEC-012)
+  userId: text('user_id')
     .references(() => users.id, { onDelete: 'cascade' })
     .notNull(),
   orderId: uuid('order_id').references(() => orders.id),
@@ -279,7 +281,8 @@ export const channelIntegrations = pgTable(
   'channel_integrations',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: uuid('user_id')
+    // @MX:NOTE: Auth.js text ID 호환 (SPEC-012)
+    userId: text('user_id')
       .references(() => users.id, { onDelete: 'cascade' })
       .notNull(),
     channel: varchar('channel', { length: 50 }).notNull(),

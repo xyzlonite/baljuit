@@ -2,10 +2,12 @@ import { redirect } from 'next/navigation'
 import { ShoppingCart, Package, Clock, FileText } from 'lucide-react'
 import { auth } from '@/lib/auth'
 import { getDashboardStats } from '@/lib/db/queries/dashboard'
+import { getOnboardingStatus } from '@/lib/db/queries/onboarding'
 import { StatsCard } from '@/components/dashboard/StatsCard'
 import { PendingOrderAlert } from '@/components/dashboard/PendingOrderAlert'
 import { ChannelChart } from '@/components/dashboard/ChannelChart'
 import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable'
+import { OnboardingChecklist } from '@/components/dashboard/OnboardingChecklist'
 
 // 대시보드 홈 페이지 - 서버 컴포넌트
 export default async function DashboardPage() {
@@ -14,7 +16,10 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  const stats = await getDashboardStats(session.user.id)
+  const [stats, onboarding] = await Promise.all([
+    getDashboardStats(session.user.id),
+    getOnboardingStatus(session.user.id),
+  ])
 
   return (
     <div className="space-y-6 p-6">
@@ -24,6 +29,9 @@ export default async function DashboardPage() {
           주문 현황을 한눈에 확인하세요.
         </p>
       </div>
+
+      {/* 온보딩 체크리스트 (미완료 시만 표시) */}
+      <OnboardingChecklist status={onboarding} />
 
       {/* 미처리 주문 경고 */}
       {stats.pendingOldOrders > 0 && (

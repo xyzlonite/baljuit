@@ -28,6 +28,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const page = Math.max(1, Number(params.page ?? '1'))
   const limit = Math.min(100, Math.max(1, Number(params.limit ?? '20')))
 
+  const isFiltered = !!(params.channel || params.status || params.startDate || params.endDate)
   const filters = {
     page,
     limit,
@@ -61,7 +62,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           <OrderFilters />
         </Suspense>
 
-        <OrderTable orders={orders} total={total} page={page} limit={limit} />
+        <OrderTable orders={orders} total={total} page={page} limit={limit} isFiltered={isFiltered} />
       </div>
     </div>
   )

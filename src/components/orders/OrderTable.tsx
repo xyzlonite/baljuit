@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import { MoreHorizontal, Trash2, ArrowRight } from 'lucide-react'
+import { MoreHorizontal, Trash2, ArrowRight, ShoppingCart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { OrderStatusBadge } from './OrderStatusBadge'
+import { EmptyState } from '@/components/ui/empty-state'
 import type { Order } from '@/lib/db/queries/orders'
 import { CHANNEL_OPTIONS, ORDER_STATUS_OPTIONS } from '@/lib/validators/order.schema'
 
@@ -31,6 +32,7 @@ interface OrderTableProps {
   total: number
   page: number
   limit: number
+  isFiltered?: boolean
 }
 
 const channelLabel = (channel: string) =>
@@ -59,7 +61,7 @@ const NEXT_STATUS_OPTIONS: Record<string, string[]> = {
   cancelled: [],
 }
 
-export function OrderTable({ orders, total, page, limit }: OrderTableProps) {
+export function OrderTable({ orders, total, page, limit, isFiltered = false }: OrderTableProps) {
   const router = useRouter()
   const [changingStatus, setChangingStatus] = useState<string | null>(null)
 
@@ -100,11 +102,25 @@ export function OrderTable({ orders, total, page, limit }: OrderTableProps) {
   }
 
   if (orders.length === 0) {
+    if (isFiltered) {
+      return (
+        <EmptyState
+          icon={ShoppingCart}
+          title="검색 결과가 없습니다"
+          description="필터 조건을 변경하거나 날짜 범위를 확인해보세요."
+        />
+      )
+    }
     return (
-      <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-white text-slate-400">
-        <p className="text-sm font-medium">주문 내역이 없습니다</p>
-        <p className="mt-1 text-xs">필터를 변경하거나 새 주문을 등록해보세요</p>
-      </div>
+      <EmptyState
+        icon={ShoppingCart}
+        title="아직 주문이 없습니다"
+        description="마켓에서 주문 엑셀을 다운로드하여 임포트하거나, 주문을 직접 등록하세요."
+        actionLabel="엑셀 임포트"
+        actionHref="/orders/import"
+        secondaryLabel="수동 등록"
+        secondaryHref="/orders/new"
+      />
     )
   }
 

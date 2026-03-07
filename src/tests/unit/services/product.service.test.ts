@@ -48,8 +48,12 @@ const mockProduct = {
   sku: 'SKU-001',
   name: '테스트 상품',
   supplierId: null as string | null,
-  supplyPrice: '10000',
-  sellingPrice: '15000',
+  barcode: null as string | null,
+  costPrice: '10000',
+  sellPrice: '15000',
+  stock: 0,
+  unit: '개',
+  memo: null as string | null,
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
 }
@@ -86,13 +90,13 @@ describe('ProductService', () => {
       const newData = {
         sku: 'SKU-NEW',
         name: '새 상품',
-        supplyPrice: '10000',
-        sellingPrice: '15000',
+        costPrice: '10000',
+        sellPrice: '15000',
       }
 
       mockCountProductsByUserId.mockResolvedValue(0)
       mockGetProductByUserIdAndSku.mockResolvedValue(null)
-      mockCreateProduct.mockResolvedValue({ ...mockProduct, ...newData })
+      mockCreateProduct.mockResolvedValue({ ...mockProduct, sku: 'SKU-NEW', name: '새 상품' })
 
       // Act
       const result = await service.create(userId, newData)
@@ -141,7 +145,7 @@ describe('ProductService', () => {
       const invalidData = {
         sku: 'SKU-002',
         name: '가격 오류 상품',
-        supplyPrice: '-1000',
+        costPrice: '-1000',
       }
 
       mockCountProductsByUserId.mockResolvedValue(0)
@@ -159,7 +163,7 @@ describe('ProductService', () => {
       const invalidData = {
         sku: 'SKU-002',
         name: '가격 오류 상품',
-        sellingPrice: '-500',
+        sellPrice: '-500',
       }
 
       mockCountProductsByUserId.mockResolvedValue(0)
@@ -251,7 +255,7 @@ describe('ProductService', () => {
       // Arrange
       const userId = 'user-1'
       const productId = 'product-uuid-1'
-      const updateData = { name: '수정된 상품명', sellingPrice: '20000' }
+      const updateData = { name: '수정된 상품명', sellPrice: '20000' }
       const updatedProduct = { ...mockProduct, ...updateData }
 
       mockGetProductById.mockResolvedValue(mockProduct)
