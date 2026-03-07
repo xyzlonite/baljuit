@@ -21,13 +21,21 @@ export default async function DashboardPage() {
     getOnboardingStatus(session.user.id),
   ])
 
+  const today = new Date().toLocaleDateString('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+
   return (
     <div className="space-y-6 p-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">대시보드</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          주문 현황을 한눈에 확인하세요.
-        </p>
+      {/* 페이지 헤더 */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">대시보드</h1>
+          <p className="text-sm text-slate-500 mt-1">발주잇 현황을 한눈에 확인하세요</p>
+        </div>
+        <div className="text-sm text-slate-400 hidden sm:block">오늘: {today}</div>
       </div>
 
       {/* 온보딩 체크리스트 (미완료 시만 표시) */}

@@ -60,7 +60,7 @@ export function StatsCard({
                 ? 'bg-amber-100'
                 : variant === 'success'
                   ? 'bg-green-100'
-                  : 'bg-blue-50',
+                  : 'bg-indigo-50',
             )}
           >
             <Icon
@@ -70,7 +70,7 @@ export function StatsCard({
                   ? 'text-amber-600'
                   : variant === 'success'
                     ? 'text-green-600'
-                    : 'text-blue-600',
+                    : 'text-indigo-600',
               )}
             />
           </div>

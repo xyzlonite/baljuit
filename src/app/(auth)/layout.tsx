@@ -1,12 +1,8 @@
-// 인증 페이지용 레이아웃 - 화면 중앙 정렬
+// 인증 페이지용 레이아웃 - 페이지 자체가 전체 화면 레이아웃을 처리
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50">
-      <div className="w-full max-w-md">{children}</div>
-    </div>
-  )
+  return <>{children}</>
 }

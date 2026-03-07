@@ -1,3 +1,7 @@
+# Claude Code & MoAI (local config)
+.claude/
+.moai/
+
 # Dependencies
 node_modules/
 .pnp
@@ -41,3 +45,126 @@ coverage/
 .nyc_output/
 .vercel
 .env*.local
+.claude/skills/*/secrets/
+.nuxt/
+.netlify/
+.venv/
+*.rdb
+secret-key-*
+# Claude Code Configuration
+.uv_cache/
+logs/
+# Node.js (for docs/Nextra)
+*.backup/
+*-secret-key.*
+*~
+*.egg
+# ============================================
+*_secret.*
+# Updated: 2026-01-10
+# Logs & Temporary Files
+# Build Artifacts & Distribution
+*.sublime-project
+*_secret=*
+# Version: 0.33.0
+*.sqlite3
+api-key-*
+.coverage
+htmlcov/
+# Build Tools & Frameworks
+# Skill-specific credentials
+# Private keys (specific patterns to avoid false positives)
+coverage.json
+# Purpose: Essential patterns for user projects
+# Deployment & CI/CD
+*.sqlite
+*-backup/
+*.secret.*
+*.egg-info/
+# IDE & Editors
+*.swp
+# Backups
+*.swo
+.LSOverride
+.env/
+.tscache/
+.claude/.env.local*
+*.sln
+.claude/settings.local.*.json
+.claude/skills/*/*/*key*
+# OS Files
+*.temp
+.VolumeIcon.icns
+.fseventsd
+.TemporaryItems
+# Environment files
+*.sw?
+*.log
+# FIXED: Issue #237 - Replaced overly broad *key* and *secret* patterns
+.ruff_cache/
+*.jks
+.Trashes
+ehthumbs.db
+venv/
+*.pfx
+.claude/skills/*/*/*secret*
+.aws/config
+*.dbm
+# Virtual Environments
+.vercel/
+dist/
+# Credential patterns in environment files
+!.env.example
+.claude/skills/*/*/*token*
+*.njsproj
+__pycache__/
+# Certificate files
+*-key.*
+*.pyc
+.DocumentRevisions-V100
+*.backup
+.mypy_cache/
+*.db
+[Dd]esktop.ini
+# Windows
+# Test Coverage
+*-secret.*
+*.pyd
+.#*
+*.tmp
+*.key.*
+*.p12
+# Mac
+*_backup_*/
+# Secrets and Credentials (CRITICAL)
+.claude/settings.local.json
+.firebase/
+secret-*.*
+.claude/plans/
+.env.*
+*_token=*
+dist-ssr/
+private-key*
+# ===========================================
+# Python Cache & Bytecode
+.claude/skills/*/.env*
+.aws/credentials
+# MoAI-ADK Package Distribution .gitignore
+*.bak
+.Spotlight-V100
+*.pyo
+.cursor/
+*_key.*
+*-api-key.*
+.directory
+.AppleDouble
+# Cloud provider credentials
+.uv-cache/
+# Linux
+.turbo/
+.moai-backups/
+.pytest_cache/
+env/
+.claude/local/
+*.sublime-workspace
+*.suo
